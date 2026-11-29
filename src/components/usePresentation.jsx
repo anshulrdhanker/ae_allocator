@@ -1,14 +1,12 @@
 'use client';
 import {useEffect,useReducer,useState,useRef,useCallback,useMemo} from 'react';
 import {initialPlayback,playbackReducer,advanceClock} from './playback.mjs';
-import {chaptersFor,narrationFor,INTRO_AFTER_BROWSER_MS} from './narrative.mjs';
+import {chaptersFor,narrationFor,INTRO_AFTER_BROWSER_MS,INTRO_BROWSER_ENTER_MS} from './narrative.mjs';
 import {narrationTokens} from './intro.mjs';
 
 const opening=narrationFor({chapter:'intro_question'});
 const openingWords=narrationTokens(opening.text,opening.at,opening.rate);
-const allocationPhraseAt=openingWords.find((word,i)=>
- word.text.trim()==='to' && openingWords[i+1]?.text.trim()==='allocate'
-).start;
+const methodPhraseAt=openingWords.find(word=>word.text.trim()==='(mixed').start;
 
 export default function usePresentation(data,suspended){
  const [state,baseDispatch]=useReducer(playbackReducer,undefined,initialPlayback);
@@ -23,8 +21,9 @@ export default function usePresentation(data,suspended){
  const reduced=!!osReduced||manualReduced;
  const stateRef=useRef(state);stateRef.current=state;
  const chapters=useMemo(()=>chaptersFor(data,mobile),[data,mobile]);
- const openingSpeed=state.time<allocationPhraseAt?1.5:1.2;
- const speed=manualSpeed??(state.time<chapters[0].end-INTRO_AFTER_BROWSER_MS?openingSpeed:1);
+ const openingSpeed=state.time<methodPhraseAt?1.5:1.2;
+ const browserEntranceAt=chapters[0].end-INTRO_AFTER_BROWSER_MS-INTRO_BROWSER_ENTER_MS;
+ const speed=manualSpeed??(state.time<browserEntranceAt?openingSpeed:1);
  const dispatch=useCallback(action=>baseDispatch({reduced,...action,chapters:action.chapters??chapters}),[chapters,reduced]);
  useEffect(()=>{
   if(mobile||reduced||suspended)return;
