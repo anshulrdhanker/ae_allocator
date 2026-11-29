@@ -6,7 +6,7 @@ export const clamp=x=>Math.min(1,Math.max(0,x));
 export const progress=(time,at,duration=300)=>clamp((time-at)/duration);
 export const ease=p=>1-Math.pow(1-clamp(p),3);
 
-const definitions=[['intro_problem',8000],['intro_question',8000],['inbound_record',15000],['lead_economics',12000],['shared_allocation',15000],['cohort_allocation',12000],['result',15000]];
+const definitions=[['intro_question',8000],['inbound_record',15000],['lead_economics',12000],['shared_allocation',15000],['cohort_allocation',12000],['result',15000]];
 export const INTRO_DOCK_MS=1100,INTRO_AFTER_DOCK_MS=1000,INTRO_AFTER_BROWSER_MS=800,INTRO_BROWSER_ENTER_MS=850;
 const dockAt=14200,frameAt=dockAt+INTRO_DOCK_MS+INTRO_AFTER_DOCK_MS;
 
@@ -63,15 +63,15 @@ function summaryForNarration(data){
 }
 export function narrationFor(snapshot,data,summary){
  const n=data?.opportunities.length??0;
- const lines={intro_problem:"Anthropic's BDRs decide which inbound leads need an AE and which can convert through self-service.",intro_question:"I built an AI agent that uses an optimization algorithm (mixed integer linear programming) to allocate Ant's limited sales capacity to where it generates the highest expected revenue.",inbound_record:'We start with a single inbound lead. The agent estimates its potential ARR and conversion probability under each route, along with the sales effort required.',lead_economics:'Next, the agent calculates the incremental expected revenue from human sales intervention, accounting for both conversion uplift and contract expansion.',shared_allocation:'Given those estimates, the agent uses mixed-integer linear programming to find the combination of leads that maximizes expected revenue within available BDR and AE capacity.',cohort_allocation:n?`I simulated this across ${n.toLocaleString()} synthetic ${n===1?'lead':'leads'}. ${finalNarration(data,summary??summaryForNarration(data))}`:'This simulated cohort is empty, so there are no routing assignments to compare.',result:'I benchmarked the MILP allocation against four simpler routing strategies using the same simulation and the same sales-capacity constraints.'};
+ const lines={intro_question:"I built an AI agent that uses an optimization algorithm (mixed integer linear programming) to allocate Ant's limited sales capacity to where it generates the highest expected revenue.",inbound_record:'We start with a single inbound lead. The agent estimates its potential ARR and conversion probability under each route, along with the sales effort required.',lead_economics:'Next, the agent calculates the incremental expected revenue from human sales intervention, accounting for both conversion uplift and contract expansion.',shared_allocation:'Given those estimates, the agent uses mixed-integer linear programming to find the combination of leads that maximizes expected revenue within available BDR and AE capacity.',cohort_allocation:n?`I simulated this across ${n.toLocaleString()} synthetic ${n===1?'lead':'leads'}. ${finalNarration(data,summary??summaryForNarration(data))}`:'This simulated cohort is empty, so there are no routing assignments to compare.',result:'I benchmarked the MILP allocation against four simpler routing strategies using the same simulation and the same sales-capacity constraints.'};
  if(n===1&&snapshot.chapter==='shared_allocation')lines.shared_allocation='With one lead in this cohort, the algorithm checks whether AE involvement adds value and fits within both available time budgets.';
  const text=lines[snapshot.chapter];
- const focal={intro_problem:['decide','self-service'],intro_question:['optimization','limited'],inbound_record:['model','probabilities'],lead_economics:['increase','additional'],shared_allocation:['programming','optimal'],cohort_allocation:['simulated','baseline'],result:['optimized','improvement']}[snapshot.chapter];
+ const focal={intro_question:['optimization','limited'],inbound_record:['model','probabilities'],lead_economics:['increase','additional'],shared_allocation:['programming','optimal'],cohort_allocation:['simulated','baseline'],result:['optimized','improvement']}[snapshot.chapter];
  const rate=snapshot.chapter.startsWith('intro_')?1:2;
  const readingMs=narrationDuration(text);
  const steady=['inbound_record','lead_economics','shared_allocation','result'].includes(snapshot.chapter);
  const speechDuration=steady?readingTokens(text,0,rate,true).at(-1).end:readingMs/rate;
- return {text,rate,readingMs,steady,liftThirdLine:snapshot.chapter==='shared_allocation',at:snapshot.chapter==='intro_problem'?450:snapshot.chapter==='intro_question'?1250:snapshot.chapter==='result'?BENCHMARK_INTRO_AT:NARRATION_LEAD_IN_MS,duration:speechDuration+(snapshot.chapter==='inbound_record'?1000:0)+(snapshot.chapter==='lead_economics'?400:0),focal};
+ return {text,rate,readingMs,steady,liftThirdLine:snapshot.chapter==='shared_allocation',at:snapshot.chapter==='intro_question'?450:snapshot.chapter==='result'?BENCHMARK_INTRO_AT:NARRATION_LEAD_IN_MS,duration:speechDuration+(snapshot.chapter==='inbound_record'?1000:0)+(snapshot.chapter==='lead_economics'?400:0),focal};
 }
 export function narrationPlayback(snapshot, data) {
  const {beat, chapters, local, reduced, time} = snapshot;
@@ -94,7 +94,8 @@ export function narrationPlayback(snapshot, data) {
 
 export function chaptersFor(data,mobile=false){
  const events=eventsFor(mobile);
- let at=0,storyAt=0;
+ // The workspace cues use the original story clock. Playback starts at zero.
+ let at=0,storyAt=8000;
  return definitions.flatMap(([id,duration])=>{
   const sourceAt=storyAt;storyAt+=duration;
   if(data?.opportunities.length===0&&['inbound_record','lead_economics','shared_allocation'].includes(id))return [];
@@ -104,7 +105,7 @@ export function chaptersFor(data,mobile=false){
   const storyRate=comparing||id==='result'?2:1;
   const delay=id==='result'
    ? 0
-   : comparing||['inbound_record','lead_economics'].includes(id)?0:Math.ceil(Math.max(id==='intro_question'?6679:0,line.at+line.readingMs+READING.afterNarrationMs-((firstAction[id]??sourceAt+duration)-sourceAt))); 
+   : comparing||['inbound_record','lead_economics'].includes(id)?0:Math.ceil(Math.max(0,line.at+line.readingMs+READING.afterNarrationMs-((firstAction[id]??sourceAt+duration)-sourceAt)));
   const tail=id==='intro_question'?Math.max(0,events.frameDone+INTRO_AFTER_BROWSER_MS-sourceAt-duration):id==='lead_economics'?2200:id==='cohort_allocation'?NAV_HANDOFF_MS:0;
   let actual=id==='inbound_record'&&data
    ? Math.ceil(Math.max(latestEstimateReady(data,events.estimates)-sourceAt+400+PREPARED_INPUT_HOLD_MS,line.at+line.duration+READING.afterNarrationMs))
@@ -116,12 +117,12 @@ export function chaptersFor(data,mobile=false){
   at+=actual;return [b];
  });
 }
-export const BEATS=chaptersFor(null),TOTAL_DURATION=BEATS.at(-1).end,INTRO_DURATION=BEATS[1].at+BEATS[1].delay+(EVENTS.frameDone-BEATS[1].storyAt)/BEATS[1].storyRate;
+export const BEATS=chaptersFor(null),TOTAL_DURATION=BEATS.at(-1).end,INTRO_DURATION=BEATS[0].at+BEATS[0].delay+(EVENTS.frameDone-BEATS[0].storyAt)/BEATS[0].storyRate;
 export const beatAt=(time,chapters=BEATS)=>chapters.find(b=>time<b.end)??chapters.at(-1);
 export function deriveTimelineState(data,time,reduced=false,mobile=false){
  const chapters=chaptersFor(data,mobile),beat=beatAt(time,chapters),local=time-beat.at;
  const t=beat.storyAt+Math.max(0,local-beat.delay)*beat.storyRate;
  // The entrance stays complete when later chapters resume their own story cues.
- const introTime=chapters[1].storyAt+Math.max(0,time-chapters[1].at-chapters[1].delay)*chapters[1].storyRate;
+ const introTime=chapters[0].storyAt+Math.max(0,time-chapters[0].at-chapters[0].delay)*chapters[0].storyRate;
  return {chapter:beat.id,beat,chapters,time,local,storyTime:t,empty:data?.opportunities.length===0,done:time>=chapters.at(-1).end,view:beat.id==='result'?'results':['shared_allocation','cohort_allocation'].includes(beat.id)?'allocation':'inbound',cohort:t>=EVENTS.cohort,frame:ease(progress(introTime,eventsFor(mobile).frame,INTRO_BROWSER_ENTER_MS)),dock:ease(progress(introTime,EVENTS.dock,INTRO_DOCK_MS)),pointer:null,reduced};
 }

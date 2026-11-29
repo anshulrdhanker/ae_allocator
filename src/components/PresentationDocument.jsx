@@ -18,7 +18,7 @@ export default function PresentationDocument({data,controller,onParameters,busy=
  const current=deriveTimelineState(data,state.time,reduced,controller.mobile);
  const duration=current.chapters.at(-1).end;
  const EVENTS=eventsFor(controller.mobile);
- const introBeat=current.chapters[1];
+ const introBeat=current.chapters[0];
  const allocation=current.chapters.find(b=>b.id==='shared_allocation'||b.id==='cohort_allocation');
  const screenChanges=[
   introBeat.at+introBeat.delay+(EVENTS.frame-introBeat.storyAt)/introBeat.storyRate,
@@ -38,8 +38,8 @@ export default function PresentationDocument({data,controller,onParameters,busy=
  const line=narrationFor({chapter:narration.beat.id},data,summary);
  const previousBeat=snapshot.chapters[snapshot.chapters.indexOf(narration.beat)-1];
  const previousLine=previousBeat?narrationFor({chapter:previousBeat.id},data,summary):null;
- const openingPhase=snapshot.chapter==='intro_problem'?'first':snapshot.chapter==='intro_question'?'second':previousBeat?.id==='intro_question'?'exit':null;
- const opening=openingPhase?{phase:openingPhase,handoffTime:state.time-snapshot.chapters[1].at,dock:snapshot.dock,dockElapsed:snapshot.storyTime-EVENTS.dock,first:narrationFor({chapter:'intro_problem'},data,summary),second:narrationFor({chapter:'intro_question'},data,summary)}:null;
+ const opening=snapshot.chapter===introBeat.id;
+ const leavingOpening=previousBeat?.id===introBeat.id;
  const mobile=controller.mobile;
  const reservedLines=useMemo(()=>mobile?snapshot.chapters.filter(b=>b.id!=='result').map(b=>narrationFor({chapter:b.id},data,summary).text):null,[mobile,data,summary]);
  const footerReady=closing&&(reduced||current.local>=benchmarkTiming(line).end);
@@ -71,13 +71,13 @@ export default function PresentationDocument({data,controller,onParameters,busy=
  return <article className="routing-presentation" data-footer-ready={footerReady||undefined} data-beat={current.chapter} data-workspace-exiting={exiting||undefined} data-playhead={Math.round(state.time)} data-playing={state.playing&&!suspended} style={{'--dock':snapshot.dock}}>
  {!closing&&<div className="presentation-slide" style={exiting?{display:'block',opacity:1-ease(current.local/WORKSPACE_EXIT_MS),transform:`translateY(${18*ease(current.local/WORKSPACE_EXIT_MS)}px)`}:undefined}>
  {profiles()}
- <TextGenerationIntro reservedLines={reservedLines} line={line} previousLine={previousLine} opening={opening} time={narration.local} reduced={reduced} showThinking={snapshot.chapter.startsWith('intro_')}/>
+ <TextGenerationIntro reservedLines={reservedLines} line={line} previousLine={previousLine} opening={opening} leavingOpening={leavingOpening} dockElapsed={snapshot.storyTime-EVENTS.dock} dock={snapshot.dock} time={narration.local} reduced={reduced} showThinking={snapshot.chapter.startsWith('intro_')}/>
  <AgentWorkspace exiting={exiting} data={data} snapshot={snapshot} lead={lead} summary={summary} controller={controller} busy={busy} error={error}/>
  {mobile&&reduced&&<nav className="static-navigation" aria-label="Read presentation steps">
-  <button disabled={current.chapter==='intro_problem'} onClick={()=>dispatch({type:'back'})}>Previous step</button>
+  <button disabled={opening} onClick={()=>dispatch({type:'back'})}>Previous step</button>
   <button disabled={!data} onClick={()=>dispatch({type:'next'})}>Next step</button>
  </nav>}
- <nav className="transport" aria-label="Presentation playback"><button disabled={state.time===0} onClick={()=>dispatch({type:'back'})}>Back</button>{!reduced&&<button disabled={snapshot.done} onClick={()=>dispatch({type:'toggle'})}>{state.playing?'Pause':'Play'}</button>}<button disabled={snapshot.done||(!data&&snapshot.chapter!=='intro_problem')} onClick={()=>dispatch({type:'next'})}>Next</button>{!closing&&<button onClick={()=>dispatch({type:'replay',reduced})}>Replay</button>}<label><span className="speed-caption">Speed</span> <select aria-label="Playback speed" value={speed} disabled={reduced} onChange={e=>setSpeed(Number(e.target.value))}>{[.5,1,1.2,1.5,2].map(s=><option key={s} value={s}>{s}×</option>)}</select></label>
+ <nav className="transport" aria-label="Presentation playback"><button disabled={state.time===0} onClick={()=>dispatch({type:'back'})}>Back</button>{!reduced&&<button disabled={snapshot.done} onClick={()=>dispatch({type:'toggle'})}>{state.playing?'Pause':'Play'}</button>}<button disabled={snapshot.done||!data} onClick={()=>dispatch({type:'next'})}>Next</button>{!closing&&<button onClick={()=>dispatch({type:'replay',reduced})}>Replay</button>}<label><span className="speed-caption">Speed</span> <select aria-label="Playback speed" value={speed} disabled={reduced} onChange={e=>setSpeed(Number(e.target.value))}>{[.5,1,1.2,1.5,2].map(s=><option key={s} value={s}>{s}×</option>)}</select></label>
  {!mobile&&timeline}
  <label className="motion-toggle"><input type="checkbox" checked={reduced} disabled={!!osReduced} onChange={e=>setReduced(e.target.checked)}/>Static steps</label></nav>
  </div>}

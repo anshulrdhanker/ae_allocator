@@ -12,10 +12,10 @@ export default function usePresentation(data,suspended){
   update();query.addEventListener('change',update);
   return ()=>query.removeEventListener('change',update);
  },[]);
- const speed=manualSpeed??(state.time<20000?1.2:1);
  const reduced=!!osReduced||manualReduced;
  const stateRef=useRef(state);stateRef.current=state;
  const chapters=useMemo(()=>chaptersFor(data,mobile),[data,mobile]);
+ const speed=manualSpeed??(state.time<chapters[0].end-INTRO_AFTER_BROWSER_MS?1.2:1);
  const dispatch=useCallback(action=>baseDispatch({reduced,...action,chapters:action.chapters??chapters}),[chapters,reduced]);
  useEffect(()=>{
   if(mobile||reduced||suspended)return;
@@ -52,7 +52,7 @@ export default function usePresentation(data,suspended){
   const resetPrevious=()=>{previous=null;};
   document.addEventListener('visibilitychange',resetPrevious);
   const tick=now=>{
-   const sample=advanceClock({now,previous,readyLimit:chapters[1].end-INTRO_AFTER_BROWSER_MS,hidden:document.hidden,ready:!!data,time:stateRef.current.time,speed});
+   const sample=advanceClock({now,previous,readyLimit:chapters[0].end-INTRO_AFTER_BROWSER_MS,hidden:document.hidden,ready:!!data,time:stateRef.current.time,speed});
    previous=sample.previous;
    if(sample.delta)dispatch({type:'tick',delta:sample.delta});
    frame=requestAnimationFrame(tick);

@@ -258,8 +258,6 @@ strong, .route-chip, .policy-result, .capacity-usage { font-variant-numeric: tab
 /* Root transformer reference: stable word slots and unboxed candidate selection. */
 .narrator-copy { display: grid; grid-template-columns: minmax(0,1fr); position: relative; min-width: 0 }
 .narrator-copy > p { grid-area: 1/1; align-self: start }
-.intro-flow-measure, .intro-flow-history { position: absolute; top: 0; width: 100%; pointer-events: none }
-.intro-flow-measure { visibility: hidden }
 .narrator-token { white-space: normal }
 .narrator-word { display: inline-block; white-space: nowrap; font: inherit; letter-spacing: inherit }
 .narrator-word[data-state=pending] { visibility: hidden }
@@ -790,7 +788,6 @@ strong, .route-chip, .policy-result, .capacity-usage { font-variant-numeric: tab
     transform: translateY(calc((1 - var(--dock,1)) * min(12dvh,64px)));
   }
   .narrator .narrator-previous { position: absolute; inset: 0 0 auto }
-  .narrator:has(.intro-flow-first:not(.intro-flow-history)) { padding-bottom: 3lh }
   .browser-window { display: block; width: 100%; height: auto; min-height: 0; padding: 0; margin: 0; background: #1b1c1f }
   .workspace-rail { display: contents }
   .workspace-rail > :not(.rail-nav), .rail-nav .rail-icon, .workspace-toolbar { display: none }
@@ -872,7 +869,6 @@ strong, .route-chip, .policy-result, .capacity-usage { font-variant-numeric: tab
   .presentation-slide .narrator-copy, .narration-reserve { grid-area: 1 / 1; align-self: start }
   .narration-reserve { display: grid; visibility: hidden; padding-bottom: 1lh; pointer-events: none }
   .narration-reserve p { grid-area: 1/1; margin: 0 }
-  .routing-presentation .narrator:has(.intro-flow-first:not(.intro-flow-history)) { padding-bottom: 0 }
   .transport, .model-appendix, .optimizer-entry .settings,
   .routing-presentation:not([data-footer-ready]) + .resume-disclosure { display: none }
   .static-navigation { display: flex; justify-content: space-between; margin-top: 12px }
@@ -923,17 +919,9 @@ strong, .route-chip, .policy-result, .capacity-usage { font-variant-numeric: tab
 
 @media (max-width: 700px) {
   .presentation-slide .narrator[data-phone-opening] {
-    --paragraph-step: calc(var(--first-height) + 1lh);
-
-    /* The second paragraph rests one rise from its dock. The first starts
-       two rises from its exit, one paragraph and one line above the dock. */
-    --rise: max(var(--paragraph-step), min(calc(var(--paragraph-step) + .25lh),
-      calc(100svh - var(--boundary) - var(--second-height))));
+    --opening-offset: max(0px, min(22svh, calc(100svh - 100% - 9rem)));
     clip-path: inset(0 0 -100svh);
   }
-  .narrator[data-static-pair] .narrator-copy { display: block }
-  .narrator[data-static-pair] .intro-flow-first { margin-bottom: 1lh; opacity: 1 !important }
-  .narrator[data-static-pair] .narrator-copy > p { transform: none !important }
   /* The settled sizing samples preserve the approved allocation geometry. */
   .product-content .inbound-record .record-properties,
   .product-content .net-uplift small { display: none }

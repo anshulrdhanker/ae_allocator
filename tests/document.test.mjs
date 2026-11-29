@@ -42,12 +42,12 @@ test('coordinates are policy independent, include negative deltas, and handle 50
  }
  assert.equal(fixtures.large.opportunities.length,5000);assert.ok(plotDomain(fixtures.negative.opportunities).min<0);
 });
-test('seven chapters preserve canonical causal cues with narration-derived reading time',()=>{
- assert.deepEqual(BEATS.map(b=>b.storyAt),[0,8000,16000,31000,43000,58000,70000]);
+test('six chapters preserve canonical causal cues with narration-derived reading time',()=>{
+ assert.deepEqual(BEATS.map(b=>b.storyAt),[8000,16000,31000,43000,58000,70000]);
  const chapters=chaptersFor(fixtures.default);
  assert.equal(chapters.at(-1).duration,benchmarkTiming(narrationFor({chapter:"result"},fixtures.default)).end);
  const at=cue=>{const b=chapters.find(c=>cue>=c.storyAt&&cue<c.storyAt+c.storyDuration);return b.at+b.delay+cue-b.storyAt};
- const entranceAt=chapters[1].at+chapters[1].delay+(E.frame-chapters[1].storyAt)/chapters[1].storyRate;
+ const entranceAt=chapters[0].at+chapters[0].delay+(E.frame-chapters[0].storyAt)/chapters[0].storyRate;
  assert.equal(deriveTimelineState(fixtures.default,entranceAt-1).frame,0);
  assert.equal(deriveTimelineState(fixtures.default,INTRO_DURATION).frame,1);
  assert.equal(deriveTimelineState(fixtures.default,chapters.find(c=>c.id==='shared_allocation').at).view,'allocation');
@@ -170,7 +170,7 @@ test('every narration finishes with a reading gap before its first demanding bro
  const longer=structuredClone(fixtures.single);longer.metrics.traditional.expected_revenue=0;longer.metrics.optimized.expected_revenue=123456;
  for(const d of [...Object.values(fixtures),longer])for(const b of chaptersFor(d)){
   const line=narrationFor({chapter:b.id},d,presentationSummary(d));
-  assert.ok(b.id==='intro_problem'||line.at>NARRATION_EXIT,'exit completes before the next stream');
+  assert.ok(b.id==='intro_question'||line.at>NARRATION_EXIT,'exit completes before the next stream');
   if(!cues[b.id]||b.id==='result')continue;
   if(b.id==='cohort_allocation'){
    const playback=narrationPlayback(deriveTimelineState(d,b.end-1),d);
