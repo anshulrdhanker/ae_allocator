@@ -77,15 +77,16 @@ export default function PresentationDocument({data,controller,onParameters,busy=
   <button disabled={opening} onClick={()=>dispatch({type:'back'})}>Previous step</button>
   <button disabled={!data} onClick={()=>dispatch({type:'next'})}>Next step</button>
  </nav>}
- <nav className="transport" aria-label="Presentation playback"><button disabled={state.time===0} onClick={()=>dispatch({type:'back'})}>Back</button>{!reduced&&<button disabled={snapshot.done} onClick={()=>dispatch({type:'toggle'})}>{state.playing?'Pause':'Play'}</button>}<button disabled={snapshot.done||!data} onClick={()=>dispatch({type:'next'})}>Next</button>{!closing&&<button onClick={()=>dispatch({type:'replay',reduced})}>Replay</button>}<label><span className="speed-caption">Speed</span> <select aria-label="Playback speed" value={speed} disabled={reduced} onChange={e=>setSpeed(Number(e.target.value))}>{[.5,1,1.2,1.5,2].map(s=><option key={s} value={s}>{s}×</option>)}</select></label>
- {!mobile&&timeline}
- <label className="motion-toggle"><input type="checkbox" checked={reduced} disabled={!!osReduced} onChange={e=>setReduced(e.target.checked)}/>Static steps</label></nav>
+
  </div>}
  {closing&&data&&<BenchmarkPage data={data} line={line} time={current.local} reduced={reduced}>
    <div className="closing-actions"><button aria-label="Replay presentation" title="Replay presentation" onClick={()=>dispatch({type:'replay',reduced})}>
      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 .8 6M4 4v6h6"/></svg>
    </button><span aria-hidden="true">|</span>{profiles(true)}</div>
  </BenchmarkPage>}
+ <nav className="transport" aria-label="Presentation playback"><button disabled={state.time===0} onClick={()=>dispatch({type:'back'})}>Back</button>{!reduced&&<button disabled={snapshot.done} onClick={()=>dispatch({type:'toggle'})}>{state.playing?'Pause':'Play'}</button>}<button disabled={snapshot.done||!data} onClick={()=>dispatch({type:'next'})}>Next</button><button onClick={()=>dispatch({type:'replay',reduced})}>Replay</button><label><span className="speed-caption">Speed</span> <select aria-label="Playback speed" value={speed} disabled={reduced} onChange={e=>setSpeed(Number(e.target.value))}>{[.5,1,1.2,1.5,2].map(s=><option key={s} value={s}>{s}×</option>)}</select></label>
+ {!mobile&&timeline}
+ <label className="motion-toggle"><input type="checkbox" checked={reduced} disabled={!!osReduced} onChange={e=>setReduced(e.target.checked)}/>Static steps</label></nav>
  {!mobile&&!isResult&&data&&snapshot.frame===1&&<ModelAppendix onParameters={onParameters} data={data} summary={summary} onInspect={()=>dispatch({type:'pause'})}/>}
  {mobile&&<div className="mobile-timeline">{timeline}</div>}
  </article>;
