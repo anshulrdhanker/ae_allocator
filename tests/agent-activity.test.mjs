@@ -4,13 +4,13 @@ import fs from 'node:fs';
 import {estimateOperation,latestEstimateReady,allocationAction,AGENT_MOTION as M} from '../src/components/agent-activity.mjs';
 import {EVENTS as E,chaptersFor,deriveTimelineState} from '../src/components/narrative.mjs';
 import {initialPlayback,playbackReducer} from '../src/components/playback.mjs';
-import {probability,hours} from '../src/components/economics.mjs';
+import {probability} from '../src/components/economics.mjs';
 const fixtures=JSON.parse(fs.readFileSync(new URL('./fixtures.json',import.meta.url)));
 
 test('agent outputs use the selected model record and finish before any writeback',()=>{
  for(const data of Object.values(fixtures))for(const lead of data.opportunities){
   const op=estimateOperation(lead,E.estimates);
-  assert.deepEqual(op.outputs.map(o=>o.value),[probability(lead.p_self),probability(lead.p_sales),`${hours(lead.ae_hours)} h`,`${hours(lead.bdr_hours)} h`]);
+  assert.deepEqual(op.outputs.map(o=>o.value),[probability(lead.p_self),probability(lead.p_sales),`${Math.round(lead.ae_hours*60)} min`]);
   for(const [i,output] of op.outputs.entries()){
    const text=[...output.labelTokens,...output.valueTokens].map(t=>t.text).join('');
    assert.equal(text,`${output.label} ${output.value}`);
@@ -23,7 +23,7 @@ test('agent outputs use the selected model record and finish before any writebac
   assert.ok(op.readyAt>=op.doneAt+M.hold);
  }
  const d=fixtures.default,changed={...d.opportunities[48],p_self:.1,p_sales:.2,ae_hours:9,bdr_hours:3};
- assert.deepEqual(estimateOperation(changed,E.estimates).outputs.map(o=>o.value),['10%','20%','9.00 h','3.00 h']);
+ assert.deepEqual(estimateOperation(changed,E.estimates).outputs.map(o=>o.value),['10%','20%','540 min']);
 });
 
 test('extended inbound checkpoint covers every selectable lead without shifting story cues',()=>{

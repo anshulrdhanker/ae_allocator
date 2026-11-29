@@ -1,5 +1,5 @@
 import {readingTokens,tokenize} from './reading.mjs';
-import {money,probability,hours,routeEstimates} from './economics.mjs';
+import {money,probability,routeEstimates} from './economics.mjs';
 
 export const AGENT_MOTION={open:280,prepare:1000,settle:60,transfer:160,stagger:90,closeDelay:180,close:320,hold:900};
 export const ESTIMATE_REVEAL_MS=450;
@@ -7,8 +7,7 @@ export function estimateOperation(lead,at){
  const definitions=[
   ['self','Self-service','Self-service conversion',probability(lead.p_self)],
   ['sales','AE-assisted','AE-assisted conversion',probability(lead.p_sales)],
-  ['ae','AE time','AE time required',`${hours(lead.ae_hours)} h`],
-  ['bdr','BDR time','BDR effort',`${hours(lead.bdr_hours)} h`],
+  ['ae','AE time','AE time required',`${Math.round(lead.ae_hours*60)} min`],
  ];
  let cursor=at+AGENT_MOTION.prepare;
  const outputs=definitions.map(([key,label,field,value])=>{
@@ -23,7 +22,7 @@ export function estimateOperation(lead,at){
   steps:[{at,label:'Reading lead record'},{at:at+500,label:'Estimating contract values'},{at:at+AGENT_MOTION.prepare,label:'Preparing routing estimates'},{at:generatedAt,label:'Preparing routing estimates'}]};
 }
 
-// Spread six visible estimates over the original first-to-last writeback window.
+// Spread the visible estimates over the original first-to-last writeback window.
 export function modelInputFields(lead,operation){
  const estimates=routeEstimates(lead);
  const fields=[

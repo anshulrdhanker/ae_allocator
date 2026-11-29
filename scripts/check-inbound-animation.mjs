@@ -47,14 +47,14 @@ try{
    assert.ok((await metric(field.key).innerText()).includes(field.value));
   }
   await seek(op.committedAt+ESTIMATE_REVEAL_MS+10);
-  assert.equal(await page.locator('[role=tabpanel] .workbench-metric[data-applied=true]').count(),6);
+  assert.equal(await page.locator('[role=tabpanel] .workbench-metric[data-applied=true]').count(),5);
   assert.equal(await page.locator('[role=tabpanel] .agent-workbench').getAttribute('data-agent-phase'),'complete');
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await page.getByLabel('Checkpoint').selectOption({label:'lead_economics'},{force:true});
   assert.ok(await page.locator('[role=tabpanel] .workbench-metrics').isHidden());
   assert.ok(await page.getByRole('button',{name:'Routing to AE via Slack'}).isVisible());
   if(settledFrame)assert.deepEqual(await page.locator('.browser-window').boundingBox(),settledFrame);
-  console.log(`${width}px: arrival, six timed input reveals, completion and economics handoff passed`);
+  console.log(`${width}px: arrival, five timed input reveals, completion and economics handoff passed`);
  }
  assert.deepEqual(errors,[]);
 }finally{await browser.close();await new Promise(r=>server.close(r));}
