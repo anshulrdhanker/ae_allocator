@@ -69,6 +69,7 @@ export default function PresentationDocument({data,controller,onParameters,busy=
   <span className="playback-time">{formatPlaybackTime(elapsed)} / {data?formatPlaybackTime(duration):'–:––'}</span>
  </div>;
  return <article className="routing-presentation" data-footer-ready={footerReady||undefined} data-beat={current.chapter} data-workspace-exiting={exiting||undefined} data-playhead={Math.round(state.time)} data-playing={state.playing&&!suspended} style={{'--dock':snapshot.dock}}>
+ <div className="presentation-stage">
  {!closing&&<div className="presentation-slide" style={exiting?{display:'block',opacity:1-ease(current.local/WORKSPACE_EXIT_MS),transform:`translateY(${18*ease(current.local/WORKSPACE_EXIT_MS)}px)`}:undefined}>
  {profiles()}
  <TextGenerationIntro reservedLines={reservedLines} line={line} previousLine={previousLine} opening={opening} leavingOpening={leavingOpening} dockElapsed={snapshot.storyTime-EVENTS.dock} dock={snapshot.dock} time={narration.local} reduced={reduced} showThinking={snapshot.chapter.startsWith('intro_')}/>
@@ -84,6 +85,7 @@ export default function PresentationDocument({data,controller,onParameters,busy=
      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 10a8 8 0 1 1 .8 6M4 4v6h6"/></svg>
    </button><span aria-hidden="true">|</span>{profiles(true)}</div>
  </BenchmarkPage>}
+ </div>
  <nav className="transport" aria-label="Presentation playback"><button disabled={state.time===0} onClick={()=>dispatch({type:'back'})}>Back</button>{!reduced&&<button disabled={snapshot.done} onClick={()=>dispatch({type:'toggle'})}>{state.playing?'Pause':'Play'}</button>}<button disabled={snapshot.done||!data} onClick={()=>dispatch({type:'next'})}>Next</button><button onClick={()=>dispatch({type:'replay',reduced})}>Replay</button><label><span className="speed-caption">Speed</span> <select aria-label="Playback speed" value={speed} disabled={reduced} onChange={e=>setSpeed(Number(e.target.value))}>{[.5,1,1.2,1.5,2].map(s=><option key={s} value={s}>{s}×</option>)}</select></label>
  {!mobile&&timeline}
  <label className="motion-toggle"><input type="checkbox" checked={reduced} disabled={!!osReduced} onChange={e=>setReduced(e.target.checked)}/>Static steps</label></nav>

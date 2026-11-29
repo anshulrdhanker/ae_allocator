@@ -699,7 +699,7 @@ strong, .route-chip, .policy-result, .capacity-usage { font-variant-numeric: tab
 
 /* Give the closing text and playback controls a single viewport together. */
 .narration-stage { display: contents }
-.presentation-slide { display: contents }
+.presentation-slide, .presentation-stage { display: contents }
 .result-narration { position: relative; z-index: 2; display: flow-root }
 .result-narration > div { position: relative; transform: translateY(calc(var(--workspace-exit) * var(--center-offset, 0px))) }
 .economics-workbench .net-uplift { border-bottom: 0; padding-block: 9px }
@@ -714,22 +714,29 @@ strong, .route-chip, .policy-result, .capacity-usage { font-variant-numeric: tab
 /* Fit the desktop composition as one slide when the window is resized. */
 @media (min-width: 701px) {
   .routing-presentation {
+    --narration-height: 120px;
+    --workspace-gap: 16px;
+    --workspace-height: 572px;
     width: 1000px;
     max-width: none;
     padding-top: 48px;
     zoom: min(calc(100vw / 1440px), calc(100dvh / 810px));
   }
+  .presentation-stage {
+    display: flow-root;
+    min-height: calc(var(--narration-height) + var(--workspace-gap) + var(--workspace-height));
+  }
   .routing-presentation .narrator {
-    height: 120px;
-    min-height: 120px;
+    height: var(--narration-height);
+    min-height: var(--narration-height);
     font-size: 27px;
     padding: 0 8px 16px;
-    margin: 0 auto 16px;
+    margin: 0 auto var(--workspace-gap);
     transform: translateY(calc((1 - var(--dock, 1)) * 162px));
   }
   .routing-presentation .browser-window {
     width: 100%;
-    height: 572px;
+    height: var(--workspace-height);
     margin: 0 auto;
   }
 
