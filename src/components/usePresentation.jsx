@@ -15,7 +15,7 @@ export default function usePresentation(data,suspended){
  const reduced=!!osReduced||manualReduced;
  const stateRef=useRef(state);stateRef.current=state;
  const chapters=useMemo(()=>chaptersFor(data,mobile),[data,mobile]);
- const speed=manualSpeed??(state.time<chapters[0].end-INTRO_AFTER_BROWSER_MS?1.2:1);
+ const speed=manualSpeed??(state.time<chapters[0].end-INTRO_AFTER_BROWSER_MS?1.5:1);
  const dispatch=useCallback(action=>baseDispatch({reduced,...action,chapters:action.chapters??chapters}),[chapters,reduced]);
  useEffect(()=>{
   if(mobile||reduced||suspended)return;
