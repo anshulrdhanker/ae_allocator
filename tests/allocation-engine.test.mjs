@@ -35,7 +35,7 @@ test('the default first record shows the cost of redirecting Lead 031 before the
   const {policies} = revenueSeries(data, lead);
   assert.equal(lead.id, 31);
   assert.deepEqual(policies.map(p => Math.round(p.revenue[1])), [583087, 567519]);
-  assert.deepEqual(policies.map(p => Math.round(p.revenue.at(-1))), [44412470, 48419621]);
+  assert.deepEqual(policies.map(p => Math.round(p.revenue.at(-1))), [44466561, 48419621]);
 });
 
 test('one clock advances the charts, holds the totals, then reveals the difference before Results', () => {

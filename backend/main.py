@@ -52,7 +52,7 @@ def apply_benchmark_scenario(leads, c):
         key, arr = lead['id'], lead['arr']
         if key == 3:
             self_arr, sales_arr = 115616 * scale, 159026 * scale
-            p_self, p_sales = 14019 / 115616, 98176 / 159026
+            p_self, p_sales = .5891, 98176 / 159026
         else:
             ae, bdr, lift = profiles.get(key, (12, 6, 0))
             lead.update(ae_hours=ae, bdr_hours=bdr)

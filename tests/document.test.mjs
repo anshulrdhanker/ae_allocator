@@ -9,9 +9,9 @@ import {READING,readingTokens,readingDuration,readingCost,readingPhase} from '..
 import {money,signedMoney} from '../src/components/economics.mjs';
 import {plotDomain,coordinates} from '../src/components/economics.mjs';
 const fixtures=JSON.parse(fs.readFileSync(new URL('./fixtures.json',import.meta.url)));
-test('real default response validates 031/003 reversal, full precision delta and exact aggregates',()=>{
- const d=fixtures.default,pair=selectContrastPair(d);assert.deepEqual(pair.map(l=>l.id),[31,3]);assert.equal(selectPrimaryLead(d).id,31);
- const s=presentationSummary(d);assert.equal(s.baseline.revenue,'$44,412,470');assert.equal(s.computed.revenue,'$48,419,621');assert.equal(s.delta,'+$4,007,150');assert.equal(s.percentLabel,'+9.02%');
+test('real default response validates 031/004 reversal, full precision delta and exact aggregates',()=>{
+ const d=fixtures.default,pair=selectContrastPair(d);assert.deepEqual(pair.map(l=>l.id),[31,4]);assert.equal(selectPrimaryLead(d).id,31);
+ const s=presentationSummary(d);assert.equal(s.baseline.revenue,'$44,466,561');assert.equal(s.computed.revenue,'$48,419,621');assert.equal(s.delta,'+$3,953,060');assert.equal(s.percentLabel,'+8.89%');
  assert.notEqual(pair[0].incremental_ev,583087-567519);assert.equal(s.qualification,'Proven optimal');
 });
 test('all actual scenarios respect route budgets and totals including self service',()=>{
@@ -85,13 +85,13 @@ test('clock stalls before the first data event, freezes when hidden, scales spee
 });
 test('worklist is bounded, unique, authentic, and retains the chosen lead and pair',()=>{
  for(const d of Object.values(fixtures)){const rows=worklistLeads(d);assert.ok(rows.length<=5);assert.equal(new Set(rows.map(l=>l.id)).size,rows.length);rows.forEach(l=>assert.ok(d.opportunities.includes(l)));}
- assert.deepEqual(worklistLeads(fixtures.default).slice(0,2).map(l=>l.id),[31,3]);
+ assert.deepEqual(worklistLeads(fixtures.default).slice(0,2).map(l=>l.id),[31,4]);
  assert.equal(worklistLeads(fixtures.default,fixtures.default.opportunities[6])[0].id,7);
  assert.deepEqual(assignmentCounts(fixtures.default),{baseline:100,optimized:137,changed:237});
 });
 test('exact narration adapts counts and never asserts improvement for fallback or losses',()=>{
  const snapshot=d=>deriveTimelineState(d,chaptersFor(d).at(-2).complete);
- assert.match(narrationFor(snapshot(fixtures.default),fixtures.default,presentationSummary(fixtures.default)).text,/9\.02% more expected annual revenue than a baseline routing rule\./);
+ assert.match(narrationFor(snapshot(fixtures.default),fixtures.default,presentationSummary(fixtures.default)).text,/8\.89% more expected annual revenue than a baseline routing rule\./);
  for(const key of ['empty','fallback','zero','zeroRevenue'])assert.doesNotMatch(narrationFor(snapshot(fixtures[key]),fixtures[key],presentationSummary(fixtures[key])).text,/revenue lift/);
  assert.match(narrationFor(snapshot(fixtures.fallback),fixtures.fallback,presentationSummary(fixtures.fallback)).text,/baseline/);
  const d=structuredClone(fixtures.default);d.metrics.optimized.expected_revenue=d.metrics.traditional.expected_revenue-100;
