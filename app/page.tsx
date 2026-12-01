@@ -1,6 +1,5 @@
 'use client';
 import {useCallback, useEffect, useRef, useState} from 'react';
-import Resume from '../src/components/Resume';
 import PresentationDocument from '../src/components/PresentationDocument';
 import {chaptersFor} from '../src/components/narrative.mjs';
 import usePresentation from '../src/components/usePresentation';
@@ -21,8 +20,7 @@ export default function Home(){
  const [config,setConfig]=useState(defaults),[data,setData]=useState<Result|null>(null),[busy,setBusy]=useState(true),[error,setError]=useState(''),[settings,setSettings]=useState(false);
  const [edits,setEdits]=useState<Record<number,LeadEdit>>({}),[selectedId,setSelectedId]=useState(1),[runId,setRunId]=useState(0);
  const request = useRef<AbortController|null>(null);
- const [resumeOpen,setResumeOpen]=useState(false);
- const controller=usePresentation(data,settings||resumeOpen||!!error||(busy&&runId>0));
+ const controller=usePresentation(data,settings||!!error||(busy&&runId>0));
  const {state,dispatch,reduced}=controller;
  const hasResult=useRef(false),reducedRef=useRef(false);reducedRef.current=reduced;
  const run=useCallback(async (values:Config, overrides:Record<number,LeadEdit>)=>{
@@ -43,11 +41,8 @@ export default function Home(){
  },[]);
  useEffect(()=>{run(defaults,{});return()=>request.current?.abort()},[run]);
  useEffect(()=>{
-  if(controller.mobile){setSettings(false);if(resumeOpen){
-   const disclosure=document.querySelector<HTMLDetailsElement>('.resume-disclosure');
-   if(disclosure&&!disclosure.getClientRects().length)disclosure.open=false;
-  }}
- },[controller.mobile,resumeOpen,state.time===0]);
+  if(controller.mobile)setSettings(false);
+ },[controller.mobile]);
  const original=data?.opportunities.find(l=>l.id===selectedId);
  const selected=edits[selectedId]??original;
  return <main className="optimizer-entry">
@@ -65,15 +60,5 @@ export default function Home(){
   </form>}
   {error&&<div role="alert" className="error">{error} {data?'Showing the last completed run.':''} <button onClick={()=>run(config,edits)}>Retry</button></div>}
   <PresentationDocument data={data} controller={controller} onParameters={()=>setSettings(true)} busy={busy} error={error}/>
-  <details className="resume-disclosure" onToggle={event=>{
-    const disclosure=event.currentTarget;
-    setResumeOpen(disclosure.open);
-    if(disclosure.open) (controller.mobile?disclosure:disclosure.querySelector('.resume-stage'))?.scrollIntoView({
-      behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth', block:'start'
-    });
-  }}>
-    <summary>Anshul's resume</summary>
-    <Resume/>
-  </details>
  </main>;
 }

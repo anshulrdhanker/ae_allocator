@@ -1,4 +1,5 @@
 import {benchmarkTiming,BENCHMARK_FADE_MS,closingThanks,closingWords,ease} from './narrative.mjs';
+import Resume from './Resume';
 import TextGenerationIntro from './TextGenerationIntro';
 import SmoothWordStream from './SmoothWordStream';
 import {money} from './economics.mjs';
@@ -40,5 +41,6 @@ export default function BenchmarkPage({data,line,time,reduced,children}){
    <span aria-hidden="true"><SmoothWordStream tokens={closingWords} time={reduced?Infinity:time-timing.thanks} reduced={reduced}/></span>
    <span className="sr-only">{(reduced||time>=timing.thanksDone)&&closingThanks}</span>
   </p>
+  {(reduced||time>=timing.thanksDone)&&<Resume/>}
  </section>;
 }

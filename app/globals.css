@@ -236,8 +236,8 @@ strong, .route-chip, .policy-result, .capacity-usage { font-variant-numeric: tab
 .playback-timeline input::-webkit-slider-thumb { appearance: none; width: 8px; height: 8px; border-radius: 50%; background: var(--muted) }
 .playback-timeline input::-moz-range-thumb { width: 8px; height: 8px; border: 0; border-radius: 50%; background: var(--muted) }
 .motion-toggle { margin-left: auto }
-.model-appendix, .resume-disclosure { max-width: 1040px; margin: 12px auto 0; font-size: 12px; color: var(--muted) }
-.model-appendix > summary, .resume-disclosure > summary { padding: 10px 0; width: max-content }
+.model-appendix { max-width: 1040px; margin: 12px auto 0; font-size: 12px; color: var(--muted) }
+.model-appendix > summary { padding: 10px 0; width: max-content }
 .appendix-body { padding: 12px 24px 24px; border: 1px solid var(--line); border-radius: 8px; background: white; color: var(--ink) }
 .appendix-body details > summary { padding: 14px 0 }
 .appendix-body p { font-size: 13px; line-height: 1.65; margin: 12px 0; max-width: 85ch }
@@ -876,8 +876,7 @@ strong, .route-chip, .policy-result, .capacity-usage { font-variant-numeric: tab
   .presentation-slide .narrator-copy, .narration-reserve { grid-area: 1 / 1; align-self: start }
   .narration-reserve { display: grid; visibility: hidden; padding-bottom: 1lh; pointer-events: none }
   .narration-reserve p { grid-area: 1/1; margin: 0 }
-  .transport, .model-appendix, .optimizer-entry .settings,
-  .routing-presentation:not([data-footer-ready]) + .resume-disclosure { display: none }
+  .transport, .model-appendix, .optimizer-entry .settings { display: none }
   .static-navigation { display: flex; justify-content: space-between; margin-top: 12px }
   .static-navigation button { padding: 12px 0; color: var(--muted) }
   .browser-window { position: relative; overflow-anchor: none; --compact-body: 132px;
@@ -940,7 +939,6 @@ strong, .route-chip, .policy-result, .capacity-usage { font-variant-numeric: tab
   .benchmark-grid figcaption strong { font-weight: 700; color: var(--ink); margin-top: 4px }
   .benchmark-grid .benchmark-pair { margin-top: 20px }
   .benchmark-result { margin: 24px 0 8px }
-  .resume-disclosure { scroll-margin-top: calc(env(safe-area-inset-top) + 14px) }
 }
 
 .benchmark-page .closing-thanks { margin: 12px 0 0; text-align: center; font-size: 15px; line-height: 1.5 }
@@ -955,17 +953,13 @@ strong, .route-chip, .policy-result, .capacity-usage { font-variant-numeric: tab
   .mobile-timeline input { height: 44px; touch-action: pan-y }
 }
 
-/* Place the closed résumé disclosure in the results header. Opening it
-   returns the summary to the document so it travels with the résumé. */
-.routing-presentation[data-footer-ready] + .resume-disclosure:not([open]) > summary {
-  position: absolute;
-  top: calc(env(safe-area-inset-top) + 8px);
-  right: max(24px, env(safe-area-inset-right));
-  z-index: 3;
-  padding: 10px 4px;
-  color: var(--ink);
-  cursor: pointer;
-}
-@media (max-width: 700px) {
-  .benchmark-page { padding-top: 52px }
+/* The document continues below the thank-you in ordinary page flow. */
+.benchmark-page .resume-stage { margin-top: 32px }
+@media (min-width: 701px) {
+  .routing-presentation:has(.resume-stage) > .transport {
+    position: sticky;
+    bottom: 8px;
+    z-index: 4;
+    background: var(--canvas);
+  }
 }
