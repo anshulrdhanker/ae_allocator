@@ -954,3 +954,18 @@ strong, .route-chip, .policy-result, .capacity-usage { font-variant-numeric: tab
   }
   .mobile-timeline input { height: 44px; touch-action: pan-y }
 }
+
+/* Place the closed résumé disclosure in the results header. Opening it
+   returns the summary to the document so it travels with the résumé. */
+.routing-presentation[data-footer-ready] + .resume-disclosure:not([open]) > summary {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 8px);
+  right: max(24px, env(safe-area-inset-right));
+  z-index: 3;
+  padding: 10px 4px;
+  color: var(--ink);
+  cursor: pointer;
+}
+@media (max-width: 700px) {
+  .benchmark-page { padding-top: 52px }
+}
